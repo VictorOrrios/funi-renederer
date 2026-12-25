@@ -1,4 +1,5 @@
 #include "SlotMap.hpp"
+#include <glm/fwd.hpp>
 #include <glm/glm.hpp>
 #include <string>
 #include <vector>
@@ -18,20 +19,25 @@ using MaterialID = Handle<Material>;
 using NodeID = Handle<Node>;
 using ImageID = Handle<Image>;
 
+enum NODE_TYPE : uint8_t {
+    NODE_EMPTY = 0,
+    NODE_OBJECT,
+    NODE_LIGHT,
+};
+
 struct Transform {
   mat4 modelLocal = mat4(1);
   mat4 modelWorld = mat4(1);
 };
 
-struct RenderVisual {
+struct MeshComponent {
   MeshID mesh;
   MaterialID mat;
 };
 
 struct Node {
-  UUID uuid;
   Transform transform;
-  RenderVisual visual;
+  MeshComponent visual;
   NodeID parent;
   vector<NodeID> children;
   bool enabled = true;
@@ -79,7 +85,7 @@ struct Image {
   bool isCubeMap = false;
 };
 
-enum ShadingProgram {
+enum BRDF_TYPE : uint8_t{
   BRDF_NONE = 0,
   BRDF_PHONG,
   BRDF_COOK_TORRANCE,
@@ -88,7 +94,7 @@ enum ShadingProgram {
 struct Material {
   UUID id;
   string name;
-  ShadingProgram shading;
+  BRDF_TYPE shading;
   vec4 albedo;
   float roughness;
   float metalness;
@@ -129,8 +135,31 @@ private:
   bool m_dirty = true;
 };
 
+/*
+GEOMETRY PASS
+GLOBAL
+    Binded VAO
+    Binded FBO
+    Uniform mat4 view;
+    Uniform mat4 viewProj;
+    Uniform mat4 normal;
+VERTEX
+    in vec3 inPos;
+    in vec3 inNormal;
+    in vec2 inTexCoord;
+    in mat4 inModel;
+    in uint inMatIdx;
+    out vec3 vPos;
+    out vec3 vNormal;
+    out vec2 vTexCoord;
+    out uint vMatIdx;
+FRAGMENT
+    in vec3 vPos;
+    in vec3 vNormal;
+    in vec2 vTexCoord;
+    in uint vMatIdx;
+    out vec3 outNormal;
+    out vec4 outAlbedo;
+    out vec3 outRME; // Roughness, metalness, emission
 
-struct RenderInstance {
-    mat4 modelWorld;
-    uint matIdx;
-};
+*/
