@@ -33,6 +33,11 @@ enum LIGHT_TYPE : uint8_t {
   LIGHT_SPOT,
 };
 
+struct AABB {
+  vec3 min;
+  vec3 max;
+};
+
 struct Transform {
   vec3 position{0.0f};
   quat rotation{1.0f, 0.0f, 0.0f, 0.0f};
@@ -52,6 +57,7 @@ struct ComponentHandle {
 struct MeshComponent {
   MeshID mesh;
   MaterialID material;
+  AABB aabb;
 };
 
 struct LightComponent {
@@ -88,11 +94,6 @@ private:
   NodeID m_root;
   NodeID m_selected;
   bool m_dirty = true;
-};
-
-struct AABB {
-  vec3 min;
-  vec3 max;
 };
 
 struct Mesh {
@@ -192,13 +193,13 @@ struct alignas(16) GPULight {
 };
 
 /*
-for mesh in active meshes{
-    FRUSTRUM CULLING PASS:
-        Input: AABB list, camera
-        Output: Visibility bool vector
+FRUSTRUM CULLING PASS:
+    Input: Global AABB list, camera
+    Output: Global visibility bool vector
 
+for mesh in active meshes{
     STREAM COMPACTION PASS:
-        Input: Visibility bool vector, Raw instances vector
+        Input: Global visibility bool vector, Global transforms + MeshComponents vector
         Output: Compacted instances vector, num of visible instances
 
     GEOMETRY PASS (Indirect instanced draw):
