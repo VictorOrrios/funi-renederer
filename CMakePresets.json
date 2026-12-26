@@ -8,31 +8,17 @@
     "configurePresets": [
         {
             "name": "debug",
-            "displayName": "Debug",
-            "binaryDir": "${sourceDir}/build/debug",
+            "binaryDir": "${sourceDir}/build",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug"
             }
         },
         {
             "name": "release",
-            "displayName": "Release",
-            "binaryDir": "${sourceDir}/build/release",
+            "binaryDir": "${sourceDir}/build",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release"
             }
-        }
-    ],
-    "buildPresets": [
-        {
-            "name": "debug",
-            "displayName": "Build Debug",
-            "configurePreset": "debug"
-        },
-        {
-            "name": "release",
-            "displayName": "Build Release",
-            "configurePreset": "release"
         }
     ]
 }
